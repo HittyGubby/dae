@@ -3,9 +3,10 @@ run-name: Sync upstream stable release
 
 on:
   schedule:
-    # 03:00 UTC+8 (19:00 UTC) daily. Only checks the API; it pulls/builds only
-    # when upstream publishes a new stable release (prereleases are ignored).
-    - cron: "0 19 * * *"
+    # Mondays 03:00 UTC+8 (Sunday 19:00 UTC). Only checks the API; it
+    # pulls/builds only when upstream publishes a new stable release
+    # (prereleases are ignored).
+    - cron: "0 19 * * 0"
   workflow_dispatch:
 
 permissions:
@@ -54,7 +55,7 @@ jobs:
 
           git fetch --no-tags https://github.com/daeuniverse/dae.git "refs/tags/$TAG:refs/tags/$TAG"
 
-          if ! git merge --no-edit "$TAG"; then
+          if ! git merge --no-edit --no-commit "$TAG"; then
             git merge --abort || true
             gh issue create \
               --repo "$GITHUB_REPOSITORY" \
@@ -62,6 +63,14 @@ jobs:
               --body "$(printf 'Automatic merge of upstream stable release `%s` failed due to conflicts.\n\nResolve manually:\n```\ngit fetch https://github.com/daeuniverse/dae.git refs/tags/%s\n# on main:\ngit merge %s\n```\n' "$TAG" "$TAG" "$TAG")"
             exit 1
           fi
+
+          # The default GITHUB_TOKEN cannot create or update workflow files
+          # ("workflows" is a PAT/App-only permission), so the merge commit
+          # keeps this fork's .github/workflows and drops the upstream changes
+          # to it. Upstream workflow tweaks are pulled in by hand when needed.
+          git checkout HEAD -- .github/workflows
+          git diff --cached --name-only --diff-filter=A -- .github/workflows | xargs -r git rm -f --
+          git commit --no-edit
 
           git push origin main
           git tag -f "$TAG" main
