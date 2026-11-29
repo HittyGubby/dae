@@ -72,7 +72,13 @@ jobs:
           git diff --cached --name-only --diff-filter=A -- .github/workflows | xargs -r git rm -f --
           git commit --no-edit
 
-          git push origin main
+          if ! git push origin main; then
+            gh issue create \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "[upstream-sync] push failed for $TAG" \
+              --body "$(printf 'Merged upstream release `%s` cleanly but pushing main failed.\n\nSee the workflow run for the error; the usual cause is a token permission problem.\n' "$TAG")"
+            exit 1
+          fi
           git tag -f "$TAG" main
           git push -f origin "refs/tags/$TAG"
 
