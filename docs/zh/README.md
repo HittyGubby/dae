@@ -433,7 +433,9 @@ global {
 }
 
 subscription {
-  # Fill in your subscription links here.
+  # 在此填写订阅链接。
+  # 支持明文链接列表、base64 编码列表、SIP008 JSON 以及 Clash/mihomo 配置的
+  # `proxies:` 段；Clash 里的 proxy-groups、rules 和 DNS 会被忽略，路由由 dae 自己管。
 }
 
 # See https://github.com/daeuniverse/dae/blob/main/docs/en/configuration/dns.md for full examples.

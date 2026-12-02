@@ -446,6 +446,9 @@ global {
 
 subscription {
   # Fill in your subscription links here.
+  # Accepts plain link lists, base64-encoded lists, SIP008 JSON and Clash/mihomo
+  # profiles (the "proxies:" section); proxy-groups, rules and DNS in a Clash
+  # profile are ignored because dae has its own routing.
 }
 
 # See https://github.com/daeuniverse/dae/blob/main/docs/en/configuration/dns.md for full examples.

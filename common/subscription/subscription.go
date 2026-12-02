@@ -357,6 +357,14 @@ func fetchSubscription(client *http.Client, subscription string) ([]byte, error)
 // resolveSubscriptionNodes parses a subscription payload and refuses an empty
 // result, which is what a login page or garbage resolves to.
 func resolveSubscriptionNodes(log *logrus.Logger, b []byte) ([]string, error) {
+	// A Clash/mihomo profile is YAML, so it can never be one of the two
+	// other shapes; try it first and fall through silently when the payload
+	// has no proxies section.
+	if clashNodes, clashErr := ResolveSubscriptionAsClash(log, b); clashErr == nil {
+		return clashNodes, nil
+	} else {
+		log.Debugln(clashErr)
+	}
 	nodes, err := ResolveSubscriptionAsSIP008(log, b)
 	if err != nil {
 		log.Debugln(err)
